@@ -44,8 +44,3 @@ class BraveHistorySource(EdgeHistorySource):
     def _get_history_paths(self) -> list[Path]:
         """Return paths to all existing Brave History databases across profiles."""
         return get_brave_profile_files("History")
-
-    def _get_history_path(self) -> Path | None:
-        """Return the first available Brave History database, if any."""
-        paths = self._get_history_paths()
-        return paths[0] if paths else None

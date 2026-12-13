@@ -90,10 +90,20 @@ class TestBraveProfileDiscovery:
     def test_win32_user_data_dir_and_profile_order(self, monkeypatch, tmp_path):
         """Finds Default and numbered Profile dirs in deterministic order."""
         user_data = _setup_brave_win32(monkeypatch, tmp_path)
-        for profile in ("Profile 10", "Profile 2", "Default", "Profile 1", "Guest Profile"):
+        for profile in (
+            "Profile 10",
+            "Profile Work",
+            "Profile 2",
+            "Default",
+            "Profile 1",
+            "Guest Profile",
+        ):
             p = user_data / profile
             p.mkdir()
             (p / "Bookmarks").write_text("{}", encoding="utf-8")
+
+        # Profile directory without the target file is skipped cleanly
+        (user_data / "Profile Empty").mkdir()
 
         assert get_brave_user_data_dir() == user_data
         files = get_brave_profile_files("Bookmarks")
@@ -102,6 +112,7 @@ class TestBraveProfileDiscovery:
             "Profile 1",
             "Profile 2",
             "Profile 10",
+            "Profile Work",
         ]
 
     def test_linux_and_darwin_paths(self, monkeypatch, tmp_path):
@@ -131,6 +142,12 @@ class TestBraveProfileDiscovery:
         """Missing LOCALAPPDATA on Windows returns None cleanly."""
         monkeypatch.setattr("link4000.source_plugins._brave_profiles.sys.platform", "win32")
         monkeypatch.delenv("LOCALAPPDATA", raising=False)
+        assert get_brave_user_data_dir() is None
+        assert get_brave_profile_files("Bookmarks") == []
+
+    def test_unsupported_platform_returns_none(self, monkeypatch):
+        """Unsupported platforms return None cleanly."""
+        monkeypatch.setattr("link4000.source_plugins._brave_profiles.sys.platform", "freebsd")
         assert get_brave_user_data_dir() is None
         assert get_brave_profile_files("Bookmarks") == []
 

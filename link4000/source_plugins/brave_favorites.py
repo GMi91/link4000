@@ -44,8 +44,3 @@ class BraveFavoritesSource(EdgeFavoritesSource):
     def _get_bookmarks_paths(self) -> list[Path]:
         """Return paths to all existing Brave Bookmarks files across profiles."""
         return get_brave_profile_files("Bookmarks")
-
-    def _get_bookmarks_path(self) -> Path | None:
-        """Return the first available Brave Bookmarks file, if any."""
-        paths = self._get_bookmarks_paths()
-        return paths[0] if paths else None
